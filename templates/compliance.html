@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}KCAA Compliance — Aviation Logbook{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-2">
+  <h2><i class="bi bi-shield-check me-1"></i>KCAA Compliance Dashboard</h2>
+  <a href="{{ url_for('compliance_check') }}" class="btn btn-outline-primary">
+    <i class="bi bi-calendar-check me-1"></i>28-Day Date Checker
+  </a>
+</div>
+<p class="text-muted">
+  Rolling 28-day totals per <strong>instructor</strong>.
+  Max flight hours: <strong>{{ max_flight }}</strong> &nbsp;|&nbsp;
+  Max duty hours: <strong>{{ max_duty }}</strong>
+</p>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Instructor</th>
+          <th>Cert</th>
+          <th>Flights (28d)</th>
+          <th style="min-width:220px">Flight Hours (28d)</th>
+          <th style="min-width:220px">Duty Hours (28d)</th>
+          <th>Remaining Flight</th>
+          <th>Remaining Duty</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in report %}
+        {% set k = row.kcaa %}
+        {% set cls = 'danger' if k.status == 'exceeded' else ('warning' if k.status == 'warning' else 'success') %}
+        <tr>
+          <td>
+          <a href="{{ url_for('compliance_daily', iid=row.instructor.id) }}">{{ row.instructor.full_name }}</a>
+        </td>
+          <td>{{ row.instructor.certificate_type or '—' }}</td>
+          <td>{{ k.num_flights }}</td>
+          <td>
+            <div class="d-flex align-items-center">
+              <div class="progress flex-grow-1 me-2" style="height: 18px;">
+                <div class="progress-bar bg-{{ cls }}" style="width: {{ k.flight_pct }}%">
+                  {{ k.flight_hours }}h
+                </div>
+              </div>
+              <small class="text-muted">/ {{ k.flight_limit }}</small>
+            </div>
+          </td>
+          <td>
+            <div class="d-flex align-items-center">
+              <div class="progress flex-grow-1 me-2" style="height: 18px;">
+                <div class="progress-bar bg-{{ cls }}" style="width: {{ k.duty_pct }}%">
+                  {{ k.duty_hours }}h
+                </div>
+              </div>
+              <small class="text-muted">/ {{ k.duty_limit }}</small>
+            </div>
+          </td>
+          <td class="{{ 'text-danger fw-bold' if k.flight_remaining < 0 else '' }}">
+            {{ k.flight_remaining }}h
+          </td>
+          <td class="{{ 'text-danger fw-bold' if k.duty_remaining < 0 else '' }}">
+            {{ k.duty_remaining }}h
+          </td>
+          <td>
+            {% if k.status == 'exceeded' %}
+              <span class="badge bg-danger">EXCEEDED</span>
+            {% elif k.status == 'warning' %}
+              <span class="badge bg-warning text-dark">WARNING</span>
+            {% else %}
+              <span class="badge bg-success">OK</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="text-center text-muted py-4">
+          No instructors yet. <a href="{{ url_for('instructor_new') }}">Add one</a>.
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="alert alert-info mt-3 small">
+  <i class="bi bi-info-circle me-1"></i>
+  <strong>KCAA Rules:</strong>
+  An instructor must not exceed {{ max_flight }} flight hours or {{ max_duty }} duty hours in any rolling 28-day period.
+  Warnings appear at 85% of each limit; flights that would breach a limit are blocked at log entry.
+</div>
+{% endblock %}

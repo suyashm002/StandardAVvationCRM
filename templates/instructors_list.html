@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Instructors — Aviation Logbook{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2>Instructors</h2>
+  <a href="{{ url_for('instructor_new') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Add Instructor</a>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Name</th>
+          <th>Cert Type</th>
+          <th>Cert #</th>
+          <th>Cert Expiry</th>
+          <th>Medical Expiry</th>
+          <th>28-day Flight</th>
+          <th>28-day Duty</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in data %}
+        {% set k = row.kcaa %}
+        {% set cls = 'danger' if k.status == 'exceeded' else ('warning' if k.status == 'warning' else 'success') %}
+        <tr>
+          <td><strong>{{ row.instructor.full_name }}</strong></td>
+          <td>{{ row.instructor.certificate_type or '—' }}</td>
+          <td>{{ row.instructor.certificate_number or '—' }}</td>
+          <td>{{ row.instructor.certificate_expiry or '—' }}</td>
+          <td>{{ row.instructor.medical_expiry or '—' }}</td>
+          <td>{{ k.flight_hours }}h / {{ k.flight_limit }}</td>
+          <td>{{ k.duty_hours }}h / {{ k.duty_limit }}</td>
+          <td>
+            {% if k.status == 'exceeded' %}<span class="badge bg-danger">EXCEEDED</span>
+            {% elif k.status == 'warning' %}<span class="badge bg-warning text-dark">WARNING</span>
+            {% else %}<span class="badge bg-success">OK</span>{% endif %}
+          </td>
+          <td>
+            <a href="{{ url_for('instructor_edit', iid=row.instructor.id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+            <form method="post" action="{{ url_for('instructor_delete', iid=row.instructor.id) }}" class="d-inline" onsubmit="return confirm('Delete this instructor?')">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" class="text-center text-muted py-4">No instructors yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

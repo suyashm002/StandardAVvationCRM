@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Import Flights — Aviation Logbook{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-upload me-1"></i>Import Flights (CSV)</h2>
+
+<div class="card">
+  <div class="card-body">
+    <form method="post" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3">
+        <label class="form-label">Select CSV file (ForeFlight format)</label>
+        <input type="file" name="csv_file" class="form-control" accept=".csv" required>
+      </div>
+      <p class="text-muted small">
+        The CSV must have a header row with ForeFlight column names:
+        <code>Date, AircraftID, From, To, TotalTime, PIC, SIC, Night, Solo, ...</code><br>
+        Aircraft are matched by tail number. Students by <code>[Text]StudentName</code>.
+        Instructors by <code>InstructorName</code>.<br>
+        <a href="{{ url_for('flights_export') }}">Export your current logbook</a> to see the expected format.
+      </p>
+      <button type="submit" class="btn btn-primary"><i class="bi bi-upload me-1"></i>Import</button>
+      <a href="{{ url_for('flights_list') }}" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

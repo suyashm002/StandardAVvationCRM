@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Aircraft — Aviation Logbook{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2>Aircraft Fleet</h2>
+  <a href="{{ url_for('aircraft_new') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Add Aircraft</a>
+</div>
+
+<div class="row g-3">
+  {% for a in aircraft %}
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <h5 class="card-title mb-0">{{ a.tail_number }}</h5>
+          <span class="badge bg-{{ 'success' if a.status == 'Airworthy' else ('warning' if a.status == 'Maintenance' else 'danger') }}">
+            {{ a.status }}
+          </span>
+        </div>
+        <p class="text-muted mb-2">{{ a.make }} {{ a.model }} {% if a.year %}({{ a.year }}){% endif %}</p>
+        <div class="small">
+          <span class="badge bg-secondary me-1">{{ a.engine_class }}</span>
+          <span class="badge bg-secondary me-1">{{ a.engine_type }}</span>
+          {% if a.is_complex %}<span class="badge bg-info text-dark me-1">Complex</span>{% endif %}
+          {% if a.is_high_performance %}<span class="badge bg-info text-dark me-1">HP</span>{% endif %}
+          {% if a.is_taa %}<span class="badge bg-info text-dark me-1">TAA</span>{% endif %}
+        </div>
+        {% if a.rental_rate_wet %}
+        <div class="mt-2 small text-muted">
+          Wet: ${{ a.rental_rate_wet }}/hr
+          {% if a.rental_rate_dry %} | Dry: ${{ a.rental_rate_dry }}/hr{% endif %}
+        </div>
+        {% endif %}
+      </div>
+      <div class="card-footer bg-transparent">
+        <a href="{{ url_for('aircraft_edit', aid=a.id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Edit</a>
+        <form method="post" action="{{ url_for('aircraft_delete', aid=a.id) }}" class="d-inline" onsubmit="return confirm('Delete this aircraft?')">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="col-12 text-center text-muted py-5">No aircraft in the fleet yet.</div>
+  {% endfor %}
+</div>
+{% endblock %}

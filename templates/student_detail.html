@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}{{ student.full_name }} — Aviation Logbook{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2>{{ student.full_name }}</h2>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('student_edit', sid=student.id) }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-pencil me-1"></i>Edit</a>
+    <form method="post" action="{{ url_for('student_delete', sid=student.id) }}" onsubmit="return confirm('Delete this student and all flight logs?')">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-outline-danger btn-sm"><i class="bi bi-trash me-1"></i>Delete</button>
+    </form>
+  </div>
+</div>
+
+<!-- Student Info -->
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header">Personal Info</div>
+      <div class="card-body">
+        <table class="table table-sm mb-0">
+          <tr><th width="40%">DOB</th><td>{{ student.date_of_birth or '—' }}</td></tr>
+          <tr><th>Email</th><td>{{ student.email or '—' }}</td></tr>
+          <tr><th>Phone</th><td>{{ student.phone or '—' }}</td></tr>
+          <tr><th>Address</th><td>{{ student.address or '—' }}</td></tr>
+          <tr><th>Emergency</th><td>{{ student.emergency_contact_name or '—' }} {{ student.emergency_contact_phone or '' }}</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header">Aviation Details</div>
+      <div class="card-body">
+        <table class="table table-sm mb-0">
+          <tr><th width="40%">Cert #</th><td>{{ student.student_pilot_cert or '—' }}</td></tr>
+          <tr><th>Medical</th><td>Class {{ student.medical_class or '?' }} — Exp: {{ student.medical_expiry or '—' }}</td></tr>
+          <tr><th>Course</th><td><span class="badge bg-info text-dark">{{ student.current_course or '—' }}</span></td></tr>
+          <tr><th>Enrolled</th><td>{{ student.enrollment_date or '—' }}</td></tr>
+          <tr><th>Notes</th><td>{{ student.notes or '—' }}</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Currency Tracking -->
+{% if currency %}
+<div class="card mb-4">
+  <div class="card-header"><i class="bi bi-shield-check me-1"></i>Pilot Currency</div>
+  <div class="card-body">
+    <div class="row g-2 text-center">
+      {% for label, key in [('Day Passenger', 'day_currency'), ('Night Passenger', 'night_currency'), ('Instrument', 'instrument_currency'), ('Flight Review', 'flight_review')] %}
+      <div class="col-md-3">
+        <div class="border rounded p-2">
+          <div class="text-muted small">{{ label }}</div>
+          {% if currency[key].valid %}
+            <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Current</span>
+          {% else %}
+            <span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i>Not Current</span>
+          {% endif %}
+          <div class="small mt-1">{{ currency[key].detail }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Hour Totals -->
+<div class="card mb-4">
+  <div class="card-header">Hour Totals ({{ totals.num_flights }} flights)</div>
+  <div class="card-body">
+    <div class="row g-2 text-center">
+      {% for label, key in [
+        ('Total', 'total_time'), ('PIC', 'pic_time'), ('SIC', 'sic_time'),
+        ('Dual', 'dual_received'), ('Solo', 'solo_time'), ('XC', 'cross_country'),
+        ('Night', 'night_time'), ('Act. Inst', 'actual_instrument'),
+        ('Sim. Inst', 'simulated_instrument'), ('Ground', 'ground_training')
+      ] %}
+      <div class="col">
+        <div class="border rounded p-2">
+          <div class="text-muted small">{{ label }}</div>
+          <div class="fw-bold">{{ totals[key] }}h</div>
+        </div>
+      </div>
+      {% endfor %}
+      <div class="col">
+        <div class="border rounded p-2">
+          <div class="text-muted small">Day Ldg</div>
+          <div class="fw-bold">{{ totals.day_landings }}</div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="border rounded p-2">
+          <div class="text-muted small">Night Ldg</div>
+          <div class="fw-bold">{{ totals.night_landings }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Flight Log Table -->
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span>Flight Log</span>
+    <a href="{{ url_for('flight_new') }}" class="btn btn-sm btn-primary"><i class="bi bi-plus"></i> Log Flight</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover table-sm mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Date</th><th>Aircraft</th><th>Route</th><th>Total</th>
+          <th>Dual</th><th>Solo</th><th>PIC</th><th>XC</th><th>Night</th>
+          <th>Ldg</th><th>Conditions</th><th>Wind</th><th>Grade</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in flights %}
+        <tr>
+          <td><a href="{{ url_for('flight_detail', fid=f.id) }}">{{ f.flight_date }}</a></td>
+          <td>{{ f.aircraft.tail_number }}</td>
+          <td>{{ f.departure_airport }} &rarr; {{ f.arrival_airport }}</td>
+          <td>{{ f.total_time }}</td>
+          <td>{{ f.dual_received or '' }}</td>
+          <td>{{ f.solo_time or '' }}</td>
+          <td>{{ f.pic_time or '' }}</td>
+          <td>{{ f.cross_country or '' }}</td>
+          <td>{{ f.night_time or '' }}</td>
+          <td>{{ (f.day_landings or 0) + (f.night_landings or 0) }}</td>
+          <td>{{ f.flight_conditions }} {{ f.weather or '' }}</td>
+          <td>{{ f.wind or '' }}</td>
+          <td>{{ f.lesson_grade or '' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="13" class="text-center text-muted py-3">No flights for this student.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

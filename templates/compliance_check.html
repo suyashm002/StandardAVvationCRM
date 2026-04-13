@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}KCAA 28-Day Check — Aviation Logbook{% endblock %}
+
+{% block content %}
+<h2 class="mb-2"><i class="bi bi-calendar-check me-1"></i>KCAA 28-Day Window Check</h2>
+<p class="text-muted">
+  Enter a date to determine the flight and duty time in 28 consecutive days ending on that date.
+</p>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <form method="get" class="row g-3 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label">Instructor</label>
+        <select name="instructor_id" class="form-select" required>
+          <option value="">— Select Instructor —</option>
+          {% for i in instructors %}
+          <option value="{{ i.id }}" {{ 'selected' if instructor and instructor.id == i.id }}>{{ i.full_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">End Date (dd/mm/yyyy)</label>
+        <input type="date" name="check_date" class="form-control"
+               value="{{ check_date.strftime('%Y-%m-%d') if check_date else '' }}" required>
+      </div>
+      <div class="col-md-3">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-search me-1"></i>Check</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if result %}
+<div class="card border-{{ 'danger' if result.status == 'exceeded' else ('warning' if result.status == 'warning' else 'success') }}">
+  <div class="card-header bg-{{ 'danger text-white' if result.status == 'exceeded' else ('warning text-dark' if result.status == 'warning' else 'success text-white') }}">
+    <strong>{{ instructor.full_name }}</strong> —
+    28-day window: {{ result.window_start.strftime('%d/%m/%Y') }} to {{ result.window_end.strftime('%d/%m/%Y') }}
+    <span class="float-end">
+      {% if result.status == 'exceeded' %}<span class="badge bg-dark">EXCEEDED</span>
+      {% elif result.status == 'warning' %}<span class="badge bg-dark">WARNING</span>
+      {% else %}<span class="badge bg-dark">OK</span>{% endif %}
+    </span>
+  </div>
+  <div class="card-body">
+    <div class="row text-center">
+      <div class="col-md-3">
+        <div class="border rounded p-3">
+          <div class="text-muted small">Duty Time</div>
+          <div class="fs-3 fw-bold {{ 'text-danger' if result.duty_hours > max_duty else '' }}">{{ result.duty_hours }}h</div>
+          <div class="small text-muted">Max. {{ max_duty }} hours</div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="border rounded p-3">
+          <div class="text-muted small">Flight Time</div>
+          <div class="fs-3 fw-bold {{ 'text-danger' if result.flight_hours > max_flight else '' }}">{{ result.flight_hours }}h</div>
+          <div class="small text-muted">Max. {{ max_flight }} hours</div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="border rounded p-3">
+          <div class="text-muted small">Remaining Duty</div>
+          <div class="fs-3 fw-bold {{ 'text-danger' if result.duty_remaining < 0 else 'text-success' }}">{{ result.duty_remaining }}h</div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="border rounded p-3">
+          <div class="text-muted small">Remaining Flight</div>
+          <div class="fs-3 fw-bold {{ 'text-danger' if result.flight_remaining < 0 else 'text-success' }}">{{ result.flight_remaining }}h</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 365-day info -->
+    {% if result.year365 %}
+    <hr>
+    <div class="row text-center">
+      <div class="col-md-6">
+        <div class="border rounded p-3">
+          <div class="text-muted small">365-Day Flight Time</div>
+          <div class="fs-4 fw-bold">{{ result.year365.flight_hours }}h</div>
+          <div class="small text-muted">{{ result.year365.window_start.strftime('%d/%m/%Y') }} — {{ result.year365.window_end.strftime('%d/%m/%Y') }}</div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="border rounded p-3">
+          <div class="text-muted small">365-Day Duty Time</div>
+          <div class="fs-4 fw-bold">{{ result.year365.duty_hours }}h</div>
+          <div class="small text-muted">{{ result.year365.window_start.strftime('%d/%m/%Y') }} — {{ result.year365.window_end.strftime('%d/%m/%Y') }}</div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Progress bars -->
+    <hr>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="small text-muted">Flight Hours ({{ result.flight_pct }}%)</label>
+        <div class="progress" style="height: 22px;">
+          <div class="progress-bar bg-{{ 'danger' if result.flight_pct >= 100 else ('warning' if result.flight_pct >= 85 else 'success') }}"
+               style="width: {{ result.flight_pct }}%">
+            {{ result.flight_hours }} / {{ max_flight }}
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <label class="small text-muted">Duty Hours ({{ result.duty_pct }}%)</label>
+        <div class="progress" style="height: 22px;">
+          <div class="progress-bar bg-{{ 'danger' if result.duty_pct >= 100 else ('warning' if result.duty_pct >= 85 else 'success') }}"
+               style="width: {{ result.duty_pct }}%">
+            {{ result.duty_hours }} / {{ max_duty }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="alert alert-info mt-3 small">
+  <i class="bi bi-info-circle me-1"></i>
+  <strong>KCAA Rules:</strong>
+  An instructor must not exceed <strong>{{ max_flight }}</strong> flight hours or <strong>{{ max_duty }}</strong> duty hours in any consecutive 28-day period.
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — Aviation Logbook{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">{{ title }}</h2>
+
+<div class="card">
+  <div class="card-body">
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <label class="form-label">{{ form.first_name.label.text }}</label>
+          {{ form.first_name(class="form-control") }}
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">{{ form.last_name.label.text }}</label>
+          {{ form.last_name(class="form-control") }}
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">{{ form.hire_date.label.text }}</label>
+          {{ form.hire_date(class="form-control", type="date") }}
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label">{{ form.email.label.text }}</label>
+          {{ form.email(class="form-control") }}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">{{ form.phone.label.text }}</label>
+          {{ form.phone(class="form-control") }}
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label">{{ form.certificate_type.label.text }}</label>
+          {{ form.certificate_type(class="form-select") }}
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">{{ form.certificate_number.label.text }}</label>
+          {{ form.certificate_number(class="form-control") }}
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">{{ form.certificate_expiry.label.text }}</label>
+          {{ form.certificate_expiry(class="form-control", type="date") }}
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label">{{ form.medical_class.label.text }}</label>
+          {{ form.medical_class(class="form-select") }}
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">{{ form.medical_expiry.label.text }}</label>
+          {{ form.medical_expiry(class="form-control", type="date") }}
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">{{ form.hourly_rate.label.text }}</label>
+          {{ form.hourly_rate(class="form-control", step="0.01") }}
+        </div>
+
+        <div class="col-12">
+          <label class="form-label">{{ form.notes.label.text }}</label>
+          {{ form.notes(class="form-control", rows=3) }}
+        </div>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Save Instructor</button>
+        <a href="{{ url_for('instructors_list') }}" class="btn btn-outline-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

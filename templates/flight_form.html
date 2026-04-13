@@ -1,0 +1,318 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — Aviation Logbook{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">{{ title }}</h2>
+
+<div class="card">
+  <div class="card-body">
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+
+      <!-- Basic Info -->
+      <h5 class="mb-3 text-muted">Flight Info</h5>
+      <div class="row g-3 mb-4">
+        <div class="col-md-3">
+          <label class="form-label">{{ form.flight_date.label.text }}</label>
+          {{ form.flight_date(class="form-control", type="date") }}
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">{{ form.student_id.label.text }}</label>
+          {{ form.student_id(class="form-select") }}
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">{{ form.aircraft_id.label.text }}</label>
+          {{ form.aircraft_id(class="form-select") }}
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">{{ form.flight_conditions.label.text }}</label>
+          {{ form.flight_conditions(class="form-select") }}
+        </div>
+      </div>
+
+      <!-- Route & Duty -->
+      <h5 class="mb-3 text-muted">Route & Duty Times</h5>
+      <div class="row g-3 mb-4">
+        <div class="col-md-2">
+          <label class="form-label">{{ form.departure_airport.label.text }}</label>
+          {{ form.departure_airport(class="form-control", placeholder="HKJK") }}
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">{{ form.arrival_airport.label.text }}</label>
+          {{ form.arrival_airport(class="form-control", placeholder="HKEL") }}
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">{{ form.route.label.text }}</label>
+          {{ form.route(class="form-control") }}
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">{{ form.distance_nm.label.text }}</label>
+          {{ form.distance_nm(class="form-control", step="0.1") }}
+        </div>
+        <div class="col-md-2"></div>
+
+        <div class="col-md-2">
+          <label class="form-label">{{ form.departure_time.label.text }}</label>
+          {{ form.departure_time(class="form-control", placeholder="14:30") }}
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">{{ form.arrival_time.label.text }}</label>
+          {{ form.arrival_time(class="form-control", placeholder="16:00") }}
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">{{ form.on_duty.label.text }}</label>
+          {{ form.on_duty(class="form-control", placeholder="08:00") }}
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">{{ form.off_duty.label.text }}</label>
+          {{ form.off_duty(class="form-control", placeholder="17:00") }}
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">{{ form.duty_hours.label.text }}
+            <i class="bi bi-info-circle" title="KCAA: max 160 duty hrs in 28 days"></i>
+          </label>
+          {{ form.duty_hours(class="form-control", step="0.1") }}
+        </div>
+      </div>
+
+      <!-- Instructor -->
+      <h5 class="mb-3 text-muted">Instructor <small class="text-muted">(KCAA 28-day limits are checked for the selected instructor)</small></h5>
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <label class="form-label">{{ form.instructor_id.label.text }}</label>
+          {{ form.instructor_id(class="form-select") }}
+        </div>
+      </div>
+
+      <!-- Flight Times -->
+      <h5 class="mb-3 text-muted">Flight Times (decimal hours)</h5>
+      <div class="row g-3 mb-4">
+        <div class="col-md-2">
+          <label class="form-label">{{ form.total_time.label.text }}</label>
+          {{ form.total_time(class="form-control", step="0.1") }}
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">{{ form.pic_time.label.text }}</label>
+          {{ form.pic_time(class="form-control", step="0.1") }}
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">{{ form.sic_time.label.text }}</label>
+          {{ form.sic_time(class="form-control", step="0.1") }}
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">{{ form.dual_received.label.text }}</label>
+          {{ form.dual_received(class="form-control", step="0.1") }}
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">{{ form.solo_time.label.text }}</label>
+          {{ form.solo_time(class="form-control", step="0.1") }}
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">{{ form.cross_country.label.text }}</label>
+          {{ form.cross_country(class="form-control", step="0.1") }}
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">{{ form.night_time.label.text }}</label>
+          {{ form.night_time(class="form-control", step="0.1") }}
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">{{ form.actual_instrument.label.text }}</label>
+          {{ form.actual_instrument(class="form-control", step="0.1") }}
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">{{ form.simulated_instrument.label.text }}</label>
+          {{ form.simulated_instrument(class="form-control", step="0.1") }}
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">{{ form.ground_training.label.text }}</label>
+          {{ form.ground_training(class="form-control", step="0.1") }}
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">{{ form.dual_given.label.text }}</label>
+          {{ form.dual_given(class="form-control", step="0.1") }}
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">{{ form.simulated_flight.label.text }}</label>
+          {{ form.simulated_flight(class="form-control", step="0.1") }}
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">{{ form.cfi_time.label.text }}</label>
+          {{ form.cfi_time(class="form-control", step="0.1") }}
+        </div>
+      </div>
+
+      <!-- Hobbs / Tach -->
+      <h5 class="mb-3 text-muted">Hobbs / Tach</h5>
+      <div class="row g-3 mb-4">
+        <div class="col-md-3">
+          <label class="form-label">{{ form.hobbs_start.label.text }}</label>
+          {{ form.hobbs_start(class="form-control", step="0.1") }}
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">{{ form.hobbs_end.label.text }}</label>
+          {{ form.hobbs_end(class="form-control", step="0.1") }}
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">{{ form.tach_start.label.text }}</label>
+          {{ form.tach_start(class="form-control", step="0.1") }}
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">{{ form.tach_end.label.text }}</label>
+          {{ form.tach_end(class="form-control", step="0.1") }}
+        </div>
+      </div>
+
+      <!-- Takeoffs & Landings -->
+      <h5 class="mb-3 text-muted">Takeoffs & Landings</h5>
+      <div class="row g-3 mb-4">
+        <div class="col-md-2">
+          <label class="form-label">{{ form.day_takeoffs.label.text }}</label>
+          {{ form.day_takeoffs(class="form-control") }}
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">{{ form.day_landings.label.text }}</label>
+          {{ form.day_landings(class="form-control") }}
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">{{ form.night_takeoffs.label.text }}</label>
+          {{ form.night_takeoffs(class="form-control") }}
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">{{ form.night_landings.label.text }}</label>
+          {{ form.night_landings(class="form-control") }}
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">{{ form.touch_and_go.label.text }}</label>
+          {{ form.touch_and_go(class="form-control") }}
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">{{ form.all_landings.label.text }}</label>
+          {{ form.all_landings(class="form-control") }}
+        </div>
+      </div>
+
+      <!-- Instrument -->
+      <h5 class="mb-3 text-muted">Instrument</h5>
+      <div class="row g-3 mb-4">
+        <div class="col-md-2">
+          <label class="form-label">{{ form.num_approaches.label.text }}</label>
+          {{ form.num_approaches(class="form-control") }}
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">{{ form.holds.label.text }}</label>
+          {{ form.holds(class="form-control") }}
+        </div>
+        <div class="col-md-8">
+          <label class="form-label">{{ form.approach_types.label.text }}</label>
+          {{ form.approach_types(class="form-control", placeholder="ILS, GPS, VOR") }}
+        </div>
+        <div class="col-md-4"><label class="form-label">Approach 1</label>{{ form.approach_1(class="form-control", placeholder="ILS Z RWY 04R HKJK") }}</div>
+        <div class="col-md-4"><label class="form-label">Approach 2</label>{{ form.approach_2(class="form-control") }}</div>
+        <div class="col-md-4"><label class="form-label">Approach 3</label>{{ form.approach_3(class="form-control") }}</div>
+        <div class="col-md-4"><label class="form-label">Approach 4</label>{{ form.approach_4(class="form-control") }}</div>
+        <div class="col-md-4"><label class="form-label">Approach 5</label>{{ form.approach_5(class="form-control") }}</div>
+        <div class="col-md-4"><label class="form-label">Approach 6</label>{{ form.approach_6(class="form-control") }}</div>
+      </div>
+
+      <!-- Weather -->
+      <h5 class="mb-3 text-muted">Weather Conditions</h5>
+      <div class="row g-3 mb-4">
+        <div class="col-md-3">
+          <label class="form-label">{{ form.wind.label.text }}</label>
+          {{ form.wind(class="form-control", placeholder="270@12G18") }}
+        </div>
+        <div class="col-md-5">
+          <label class="form-label">{{ form.weather.label.text }}</label>
+          {{ form.weather(class="form-control", placeholder="METAR or description") }}
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">{{ form.temperature_c.label.text }}</label>
+          {{ form.temperature_c(class="form-control") }}
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">{{ form.visibility_sm.label.text }}</label>
+          {{ form.visibility_sm(class="form-control", step="0.5") }}
+        </div>
+      </div>
+
+      <!-- Training -->
+      <h5 class="mb-3 text-muted">Training</h5>
+      <div class="row g-3 mb-4">
+        <div class="col-md-2">
+          <label class="form-label">{{ form.lesson_number.label.text }}</label>
+          {{ form.lesson_number(class="form-control") }}
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">{{ form.lesson_grade.label.text }}</label>
+          {{ form.lesson_grade(class="form-select") }}
+        </div>
+        <div class="col-md-2">
+          <div class="form-check mt-4">
+            {{ form.is_stage_check(class="form-check-input") }}
+            <label class="form-check-label">Stage Check</label>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">{{ form.stage_check_result.label.text }}</label>
+          {{ form.stage_check_result(class="form-select") }}
+        </div>
+      </div>
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <div class="form-check">{{ form.flight_review(class="form-check-input") }} <label class="form-check-label">Flight Review (BFR)</label></div>
+        </div>
+        <div class="col-md-4">
+          <div class="form-check">{{ form.checkride(class="form-check-input") }} <label class="form-check-label">Checkride</label></div>
+        </div>
+        <div class="col-md-4">
+          <div class="form-check">{{ form.ipc(class="form-check-input") }} <label class="form-check-label">IPC</label></div>
+        </div>
+      </div>
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <label class="form-label">{{ form.maneuvers.label.text }}</label>
+          {{ form.maneuvers(class="form-control", rows=2, placeholder="Steep turns, stalls, slow flight...") }}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">{{ form.remarks.label.text }}</label>
+          {{ form.remarks(class="form-control", rows=2) }}
+        </div>
+      </div>
+
+      <!-- Crew / Passengers -->
+      <h5 class="mb-3 text-muted">Crew / Passengers</h5>
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">{{ form.crew_1(class="form-control", placeholder="Crew 1") }}</div>
+        <div class="col-md-4">{{ form.crew_2(class="form-control", placeholder="Crew 2") }}</div>
+        <div class="col-md-4">{{ form.crew_3(class="form-control", placeholder="Crew 3") }}</div>
+        <div class="col-md-4">{{ form.crew_4(class="form-control", placeholder="Crew 4") }}</div>
+        <div class="col-md-4">{{ form.crew_5(class="form-control", placeholder="Crew 5") }}</div>
+        <div class="col-md-4">{{ form.crew_6(class="form-control", placeholder="Crew 6") }}</div>
+      </div>
+
+      <!-- Comments -->
+      <h5 class="mb-3 text-muted">Comments</h5>
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <label class="form-label">{{ form.instructor_comments.label.text }}</label>
+          {{ form.instructor_comments(class="form-control", rows=2) }}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">{{ form.pilot_comments.label.text }}</label>
+          {{ form.pilot_comments(class="form-control", rows=2) }}
+        </div>
+      </div>
+
+      <!-- Cost Estimate -->
+      <div id="cost_estimate" class="alert alert-light border mb-4" style="display:none; font-weight:bold;"></div>
+
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Save Flight Log</button>
+        <a href="{{ url_for('flights_list') }}" class="btn btn-outline-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='flight_form.js') }}"></script>
+{% endblock %}

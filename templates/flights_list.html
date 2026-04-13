@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Flight Logs — Aviation Logbook{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>Flight Logs</h2>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('flights_export') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-download me-1"></i>Export CSV</a>
+    <a href="{{ url_for('flights_import') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-upload me-1"></i>Import CSV</a>
+    <a href="{{ url_for('flight_new') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Log Flight</a>
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="card mb-3">
+  <div class="card-body py-2">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-2">
+        <label class="form-label small mb-0">Student</label>
+        <select name="student_id" class="form-select form-select-sm">
+          <option value="">All</option>
+          {% for s in students %}
+          <option value="{{ s.id }}" {{ 'selected' if filters.student_id|string == s.id|string }}>{{ s.full_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small mb-0">Aircraft</label>
+        <select name="aircraft_id" class="form-select form-select-sm">
+          <option value="">All</option>
+          {% for a in aircraft_all %}
+          <option value="{{ a.id }}" {{ 'selected' if filters.aircraft_id|string == a.id|string }}>{{ a.tail_number }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small mb-0">Instructor</label>
+        <select name="instructor_id" class="form-select form-select-sm">
+          <option value="">All</option>
+          {% for i in instructors %}
+          <option value="{{ i.id }}" {{ 'selected' if filters.instructor_id|string == i.id|string }}>{{ i.full_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small mb-0">From</label>
+        <input type="date" name="date_from" class="form-control form-control-sm" value="{{ filters.date_from }}">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small mb-0">To</label>
+        <input type="date" name="date_to" class="form-control form-control-sm" value="{{ filters.date_to }}">
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-sm btn-primary w-100">Filter</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover table-sm mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Date</th><th>Student</th><th>Instructor</th><th>Aircraft</th><th>Route</th>
+          <th>Total</th><th>Dual</th><th>Solo</th><th>PIC</th><th>XC</th>
+          <th>Night</th><th>Inst</th><th>Ldg</th><th>Rules</th>
+          <th>Wind</th><th>Grade</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in flights %}
+        <tr>
+          <td>{{ f.flight_date }}</td>
+          <td><a href="{{ url_for('student_detail', sid=f.student_id) }}">{{ f.student.full_name }}</a></td>
+          <td>{% if f.instructor %}{{ f.instructor.full_name }}{% else %}—{% endif %}</td>
+          <td>{{ f.aircraft.tail_number }}</td>
+          <td>{{ f.departure_airport }}&rarr;{{ f.arrival_airport }}</td>
+          <td>{{ f.total_time }}</td>
+          <td>{{ f.dual_received or '' }}</td>
+          <td>{{ f.solo_time or '' }}</td>
+          <td>{{ f.pic_time or '' }}</td>
+          <td>{{ f.cross_country or '' }}</td>
+          <td>{{ f.night_time or '' }}</td>
+          <td>{{ f.actual_instrument or '' }}</td>
+          <td>{{ (f.day_landings or 0) + (f.night_landings or 0) }}</td>
+          <td><span class="badge bg-{{ 'primary' if f.flight_conditions == 'IFR' else 'success' }}">{{ f.flight_conditions }}</span></td>
+          <td>{{ f.wind or '' }}</td>
+          <td>
+            {% if f.lesson_grade == 'Satisfactory' %}<span class="badge bg-success">S</span>
+            {% elif f.lesson_grade == 'Unsatisfactory' %}<span class="badge bg-danger">U</span>
+            {% elif f.lesson_grade == 'Incomplete' %}<span class="badge bg-warning text-dark">I</span>
+            {% endif %}
+          </td>
+          <td class="text-nowrap">
+            <a href="{{ url_for('flight_detail', fid=f.id) }}" class="btn btn-sm btn-outline-secondary" title="View"><i class="bi bi-eye"></i></a>
+            <a href="{{ url_for('flight_edit', fid=f.id) }}" class="btn btn-sm btn-outline-primary" title="Edit"><i class="bi bi-pencil"></i></a>
+            <a href="{{ url_for('flight_copy', fid=f.id) }}" class="btn btn-sm btn-outline-info" title="Copy"><i class="bi bi-copy"></i></a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="17" class="text-center text-muted py-4">No flights logged yet.</td></tr>
+        {% endfor %}
+      </tbody>
+      {% if flights %}
+      <tfoot class="table-light fw-bold">
+        <tr>
+          <td colspan="5">{{ flights|length }} flights</td>
+          <td>{{ '%.1f' % flights|sum(attribute='total_time') }}</td>
+          <td>{{ '%.1f' % flights|map(attribute='dual_received')|select|sum }}</td>
+          <td>{{ '%.1f' % flights|map(attribute='solo_time')|select|sum }}</td>
+          <td>{{ '%.1f' % flights|map(attribute='pic_time')|select|sum }}</td>
+          <td>{{ '%.1f' % flights|map(attribute='cross_country')|select|sum }}</td>
+          <td>{{ '%.1f' % flights|map(attribute='night_time')|select|sum }}</td>
+          <td>{{ '%.1f' % flights|map(attribute='actual_instrument')|select|sum }}</td>
+          <td colspan="5"></td>
+        </tr>
+      </tfoot>
+      {% endif %}
+    </table>
+  </div>
+</div>
+{% endblock %}

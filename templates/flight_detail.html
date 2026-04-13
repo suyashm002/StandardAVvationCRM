@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}Flight {{ log.flight_date }} — Aviation Logbook{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2>Flight Detail — {{ log.flight_date }}</h2>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('flight_copy', fid=log.id) }}" class="btn btn-outline-info btn-sm"><i class="bi bi-copy me-1"></i>Copy</a>
+    <a href="{{ url_for('flight_edit', fid=log.id) }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-pencil me-1"></i>Edit</a>
+    <form method="post" action="{{ url_for('flight_delete', fid=log.id) }}" onsubmit="return confirm('Delete this flight log?')">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-outline-danger btn-sm"><i class="bi bi-trash me-1"></i>Delete</button>
+    </form>
+  </div>
+</div>
+
+<div class="row g-3">
+  <!-- Flight Info -->
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header">Flight Info</div>
+      <div class="card-body">
+        <table class="table table-sm mb-0">
+          <tr><th width="35%">Student</th><td><a href="{{ url_for('student_detail', sid=log.student_id) }}">{{ log.student.full_name }}</a></td></tr>
+          <tr><th>Aircraft</th><td>{{ log.aircraft.tail_number }} — {{ log.aircraft.make }} {{ log.aircraft.model }}</td></tr>
+          <tr><th>Instructor</th><td>{% if log.instructor %}{{ log.instructor.full_name }}{% else %}{{ log.instructor_name or '—' }}{% endif %}</td></tr>
+          <tr><th>Duty</th><td>On: {{ log.on_duty or '—' }}  Off: {{ log.off_duty or '—' }}  ({{ log.duty_hours or 0 }}h)</td></tr>
+          <tr><th>Distance</th><td>{% if log.distance_nm %}{{ log.distance_nm }} NM{% else %}—{% endif %}</td></tr>
+          <tr><th>Route</th><td>{{ log.departure_airport }} {{ log.departure_time or '' }} &rarr; {{ log.arrival_airport }} {{ log.arrival_time or '' }}</td></tr>
+          <tr><th>Waypoints</th><td>{{ log.route or '—' }}</td></tr>
+          <tr><th>Flight Rules</th><td><span class="badge bg-{{ 'primary' if log.flight_conditions == 'IFR' else 'success' }}">{{ log.flight_conditions }}</span></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Times -->
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header">Flight Times (hours)</div>
+      <div class="card-body">
+        <table class="table table-sm mb-0">
+          <tr><th width="35%">Total</th><td class="fw-bold">{{ log.total_time }}</td></tr>
+          <tr><th>PIC</th><td>{{ log.pic_time or 0 }}</td></tr>
+          <tr><th>SIC</th><td>{{ log.sic_time or 0 }}</td></tr>
+          <tr><th>Dual Received</th><td>{{ log.dual_received or 0 }}</td></tr>
+          <tr><th>Dual Given</th><td>{{ log.dual_given or 0 }}</td></tr>
+          <tr><th>Solo</th><td>{{ log.solo_time or 0 }}</td></tr>
+          <tr><th>Cross-Country</th><td>{{ log.cross_country or 0 }}</td></tr>
+          <tr><th>Night</th><td>{{ log.night_time or 0 }}</td></tr>
+          <tr><th>Actual Instrument</th><td>{{ log.actual_instrument or 0 }}</td></tr>
+          <tr><th>Simulated Instrument</th><td>{{ log.simulated_instrument or 0 }}</td></tr>
+          <tr><th>Ground Training</th><td>{{ log.ground_training or 0 }}</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Landings & Instrument -->
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header">Landings & Instrument</div>
+      <div class="card-body">
+        <table class="table table-sm mb-0">
+          <tr><th width="35%">Day Landings</th><td>{{ log.day_landings or 0 }}</td></tr>
+          <tr><th>Night Landings</th><td>{{ log.night_landings or 0 }}</td></tr>
+          <tr><th>Touch & Go</th><td>{{ log.touch_and_go or 0 }}</td></tr>
+          <tr><th>Approaches</th><td>{{ log.num_approaches or 0 }}</td></tr>
+          <tr><th>Approach Types</th><td>{{ log.approach_types or '—' }}</td></tr>
+          <tr><th>Holds</th><td>{{ log.holds or 0 }}</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Weather -->
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header">Weather & Conditions</div>
+      <div class="card-body">
+        <table class="table table-sm mb-0">
+          <tr><th width="35%">Wind</th><td>{{ log.wind or '—' }}</td></tr>
+          <tr><th>Weather</th><td>{{ log.weather or '—' }}</td></tr>
+          <tr><th>Temperature</th><td>{% if log.temperature_c is not none %}{{ log.temperature_c }}°C{% else %}—{% endif %}</td></tr>
+          <tr><th>Visibility</th><td>{% if log.visibility_sm %}{{ log.visibility_sm }} SM{% else %}—{% endif %}</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hobbs/Tach -->
+  {% if log.hobbs_start or log.tach_start %}
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header">Hobbs / Tach</div>
+      <div class="card-body">
+        <table class="table table-sm mb-0">
+          <tr><th>Hobbs</th><td>{{ log.hobbs_start or '—' }} &rarr; {{ log.hobbs_end or '—' }}</td></tr>
+          <tr><th>Tach</th><td>{{ log.tach_start or '—' }} &rarr; {{ log.tach_end or '—' }}</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Training -->
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header">Training</div>
+      <div class="card-body">
+        <table class="table table-sm mb-0">
+          <tr><th width="35%">Lesson #</th><td>{{ log.lesson_number or '—' }}</td></tr>
+          <tr><th>Grade</th><td>
+            {% if log.lesson_grade == 'Satisfactory' %}<span class="badge bg-success">Satisfactory</span>
+            {% elif log.lesson_grade == 'Unsatisfactory' %}<span class="badge bg-danger">Unsatisfactory</span>
+            {% elif log.lesson_grade == 'Incomplete' %}<span class="badge bg-warning text-dark">Incomplete</span>
+            {% else %}—{% endif %}
+          </td></tr>
+          <tr><th>Stage Check</th><td>{% if log.is_stage_check %}Yes — {{ log.stage_check_result or 'Pending' }}{% else %}No{% endif %}</td></tr>
+          <tr><th>Flight Review</th><td>{{ 'Yes' if log.flight_review else 'No' }}</td></tr>
+          <tr><th>Checkride</th><td>{{ 'Yes' if log.checkride else 'No' }}</td></tr>
+          <tr><th>IPC</th><td>{{ 'Yes' if log.ipc else 'No' }}</td></tr>
+          <tr><th>Maneuvers</th><td>{{ log.maneuvers or '—' }}</td></tr>
+          <tr><th>Remarks</th><td>{{ log.remarks or '—' }}</td></tr>
+          <tr><th>Instructor Comments</th><td>{{ log.instructor_comments or '—' }}</td></tr>
+          <tr><th>Pilot Comments</th><td>{{ log.pilot_comments or '—' }}</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Crew -->
+  {% set crew = [log.crew_1, log.crew_2, log.crew_3, log.crew_4, log.crew_5, log.crew_6] | select | list %}
+  {% if crew %}
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header">Crew / Passengers</div>
+      <div class="card-body">
+        {% for c in crew %}<span class="badge bg-secondary me-1 mb-1">{{ c }}</span>{% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
