@@ -5,6 +5,7 @@
 <div class="d-flex justify-content-between align-items-center mb-4">
   <h2>{{ student.full_name }}</h2>
   <div class="d-flex gap-2">
+    <a href="{{ url_for('reports.student_report', sid=student.id) }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-file-pdf me-1"></i>PDF</a>
     <a href="{{ url_for('student_edit', sid=student.id) }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-pencil me-1"></i>Edit</a>
     <form method="post" action="{{ url_for('student_delete', sid=student.id) }}" onsubmit="return confirm('Delete this student and all flight logs?')">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -65,6 +66,27 @@
       </div>
       {% endfor %}
     </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Progress toward Certificate -->
+{% if progress %}
+<div class="card mb-4">
+  <div class="card-header"><i class="bi bi-bar-chart me-1"></i>Progress toward {{ progress.course }}</div>
+  <div class="card-body">
+    {% for item in progress.items %}
+    <div class="mb-2">
+      <div class="d-flex justify-content-between small">
+        <span>{{ item.name }}</span>
+        <span>{{ item.logged }} / {{ item.required }} hrs ({{ item.remaining }} remaining)</span>
+      </div>
+      <div class="progress" style="height: 18px;">
+        <div class="progress-bar bg-{{ 'success' if item.pct >= 100 else ('warning' if item.pct >= 75 else 'danger') }}"
+             style="width: {{ item.pct }}%">{{ item.pct }}%</div>
+      </div>
+    </div>
+    {% endfor %}
   </div>
 </div>
 {% endif %}

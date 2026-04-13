@@ -67,6 +67,32 @@
         <label class="form-label">{{ form.equipment.label.text }}</label>
         {{ form.equipment(class="form-control", rows=2) }}
       </div>
+      <!-- Maintenance -->
+      <h5 class="mb-3 mt-4 text-muted">Maintenance Tracking</h5>
+      <div class="row g-3 mb-4">
+        <div class="col-md-3">
+          <label class="form-label">{{ form.next_annual_date.label.text }}</label>
+          {{ form.next_annual_date(class="form-control", type="date") }}
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">{{ form.current_hobbs.label.text }}</label>
+          {{ form.current_hobbs(class="form-control", step="0.1") }}
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">{{ form.next_100hr.label.text }}</label>
+          {{ form.next_100hr(class="form-control", step="0.1") }}
+        </div>
+        <div class="col-md-3"></div>
+        <div class="col-md-3">
+          <label class="form-label">{{ form.last_oil_change_hobbs.label.text }}</label>
+          {{ form.last_oil_change_hobbs(class="form-control", step="0.1") }}
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">{{ form.oil_change_interval.label.text }}</label>
+          {{ form.oil_change_interval(class="form-control", step="1", placeholder="50") }}
+        </div>
+      </div>
+
       <div class="mb-3">
         <label class="form-label">{{ form.notes.label.text }}</label>
         {{ form.notes(class="form-control", rows=2) }}

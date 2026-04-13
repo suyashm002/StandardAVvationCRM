@@ -99,6 +99,14 @@ class Aircraft(db.Model):
     rental_rate_wet = db.Column(db.Float)
     rental_rate_dry = db.Column(db.Float)
     status = db.Column(db.String(20), default="Airworthy")  # Airworthy, Maintenance, Grounded
+
+    # Maintenance tracking
+    next_annual_date = db.Column(db.Date)
+    next_100hr = db.Column(db.Float)  # hobbs reading when 100-hr is due
+    current_hobbs = db.Column(db.Float)
+    last_oil_change_hobbs = db.Column(db.Float)
+    oil_change_interval = db.Column(db.Float, default=50)
+
     notes = db.Column(db.Text)
 
     flight_logs = db.relationship("FlightLog", backref="aircraft", lazy=True)

@@ -18,6 +18,7 @@ from compliance import (
     KCAA_MAX_FLIGHT_HOURS, KCAA_MAX_DUTY_HOURS,
 )
 from currency import student_currency
+from progress import certificate_progress
 from config import Config
 from forms import AircraftForm, FlightLogForm, InstructorForm, LoginForm, StudentForm
 from models import Aircraft, FlightLog, Instructor, Student, User, db
@@ -36,8 +37,9 @@ app.register_blueprint(reports_bp)
 
 
 @app.context_processor
-def inject_today():
-    return {"today": date.today()}
+def inject_globals():
+    from datetime import timedelta
+    return {"today": date.today(), "soon_30": date.today() + timedelta(days=30)}
 
 
 login_manager = LoginManager(app)
@@ -161,9 +163,10 @@ def student_detail(sid):
     )
     totals = _student_totals(flights)
     currency = student_currency(sid)
+    progress = certificate_progress(sid)
     return render_template(
         "student_detail.html", student=student, flights=flights,
-        totals=totals, currency=currency,
+        totals=totals, currency=currency, progress=progress,
     )
 
 

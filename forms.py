@@ -117,6 +117,11 @@ class AircraftForm(FlaskForm):
             ("Grounded", "Grounded"),
         ],
     )
+    next_annual_date = DateField("Next Annual Inspection", [validators.Optional()])
+    next_100hr = FloatField("100-hr Due at Hobbs", [validators.Optional()])
+    current_hobbs = FloatField("Current Hobbs", [validators.Optional()])
+    last_oil_change_hobbs = FloatField("Last Oil Change (Hobbs)", [validators.Optional()])
+    oil_change_interval = FloatField("Oil Change Interval (hrs)", [validators.Optional()])
     notes = TextAreaField("Notes")
 
 
